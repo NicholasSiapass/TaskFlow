@@ -1,0 +1,9 @@
+import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { api } from '../services/api';
+
+export default function Profile(){
+  const {user,refreshProfile}=useAuth();const [name,setName]=useState(user?.name||'');const [email,setEmail]=useState(user?.email||'');const [message,setMessage]=useState('');const [error,setError]=useState('');const [busy,setBusy]=useState(false);
+  async function submit(e){e.preventDefault();setBusy(true);setMessage('');setError('');try{await api('/users/profile',{method:'PUT',body:JSON.stringify({name,email})});await refreshProfile();setMessage('Your profile has been updated.');}catch(err){setError(err.message);}finally{setBusy(false);}}
+  return <><div className="page-heading"><div><span className="eyebrow">ACCOUNT SETTINGS</span><h1>My profile</h1><p>Manage your personal information.</p></div></div><section className="panel profile-panel"><div className="profile-banner"><div className="avatar profile-avatar">{user?.name?.charAt(0)?.toUpperCase()}</div><div><h2>{user?.name}</h2><span>{user?.role==='admin'?'Administrator':'TaskFlow member'}</span></div></div><form className="profile-form" onSubmit={submit}><div className="form-section-title"><h3>Personal details</h3><p>Update the information associated with your account.</p></div><label>Full name<input value={name} onChange={e=>setName(e.target.value)} minLength="2" maxLength="50" required/></label><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><div className="profile-readonly"><span>Account role</span><strong>{user?.role}</strong><small>Roles are managed by an administrator.</small></div>{message&&<div className="alert-success">{message}</div>}{error&&<div className="alert-error">{error}</div>}<button className="btn btn-primary" disabled={busy}>{busy?'Saving...':'Save changes'}</button></form></section></>;
+}
